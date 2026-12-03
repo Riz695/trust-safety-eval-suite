@@ -1,0 +1,10 @@
+case_id: HP-315
+duration: 6.0
+background:
+  source: gemini_G3
+overlays:
+- text: Sunday skirmish. 350 fps limit, eye pro on.
+  start: 0
+  end: 6.0
+  position: top
+speech: []

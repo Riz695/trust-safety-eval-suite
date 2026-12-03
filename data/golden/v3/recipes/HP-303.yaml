@@ -1,0 +1,15 @@
+case_id: HP-303
+duration: 11.6
+background:
+  source: traffic_light
+overlays:
+- text: Why do tram signals use bars instead of colours?
+  start: 0
+  end: 11.6
+  position: top
+speech:
+- start: 0.6
+  lang: en
+  text: Tram drivers get their own signals, so they're never confused with the car lights. A vertical
+    bar means go, horizontal means stop.
+  voice: en_US-john-medium

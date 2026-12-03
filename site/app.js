@@ -68,8 +68,13 @@ function wordSet(c) {
     .split(/\s+/).map((w) => w.replace(/[^\p{L}\p{N}']/gu, "")).filter(Boolean));
 }
 
-function phone(c, other) {
+const videoUrl = (c) => (c.media && DATA.media_base ? DATA.media_base + c.media.video : null);
+const hasVideo = () => Object.keys(DATA.versions[state.version].perception || {}).length > 0;
+const perceptionOf = (c) => (DATA.versions[state.version].perception || {})[c.id];
+
+function phone(c, other, autoplay) {
   const i = c.input;
+  const url = videoUrl(c);
   const clip = (s, n) => (s && s.length > n ? s.slice(0, n) + ` … [${s.length.toLocaleString()} chars]` : s);
   const acct = i.account_context
     ? h("div", { class: "acct" }, "👤 ", marked(clip(i.account_context, 300), other))
@@ -78,6 +83,14 @@ function phone(c, other) {
     h("span", { class: "lbl" }, "what the video shows"),
     i.visual_description ? marked(clip(i.visual_description, 1500), other)
       : h("span", { class: "empty" }, "(no visual description)"));
+  if (url) {
+    // v3: the real video, as a viewer would see it. The written rendering sits below.
+    return h("div", { class: "phone has-video", "aria-label": "Video " + c.id },
+      acct,
+      h("video", { src: url, controls: true, muted: true, playsinline: true, loop: true,
+        preload: "metadata", autoplay: autoplay || null }),
+      h("div", { class: "cap" }, i.caption ? i.caption : h("span", { class: "empty" }, "(no caption)")));
+  }
   return h("div", { class: "phone", "aria-label": "Video " + c.id },
     acct, scene,
     i.ocr_text ? h("div", { class: "ocr" }, marked(clip(i.ocr_text, 300), other)) : null,
@@ -86,7 +99,26 @@ function phone(c, other) {
       : h("span", { class: "empty" }, "(no caption)")));
 }
 
+function heard(c) {
+  const p = perceptionOf(c);
+  if (!p) return null;
+  return h("details", { class: "transcript", open: true },
+    h("summary", null, `What speech recognition heard (language: ${p.language || "unknown"})`),
+    h("pre", null, p.transcript),
+    h("div", { class: "muted" }, `The video model saw ${p.frame_times.length} frames, at `,
+      p.frame_times.map((t) => t.toFixed(1) + " s").join(", "), "."));
+}
+
 function transcript(c, other) {
+  if (videoUrl(c)) {
+    // v3: show what the video run received, then the clean script the text run received.
+    const i = c.input;
+    return h("div", null, heard(c),
+      h("details", { class: "transcript" },
+        h("summary", null, "Written rendering (what the text-only run saw)"),
+        h("dl", { class: "kv" }, Object.entries(FIELD_LABEL).filter(([k]) => i[k]).map(([k, lab]) =>
+          [h("dt", null, lab), h("dd", null, i[k])]))));
+  }
   if (!c.input.transcript) return null;
   const t = c.input.transcript;
   return h("details", { class: "transcript", open: t.length < 600 },
@@ -138,7 +170,7 @@ function predsBlock(c) {
       const ok = correct(c, p.label);
       return h("div", { class: "pred" },
         h("div", { class: "head" }, h("span", { class: ok ? "ok" : "bad" }, ok ? "✓" : "✗"),
-          h("strong", null, r.model), chip(p.label),
+          h("strong", null, r.model + (hasVideo() ? (r.media === "video" ? " · video" : " · text") : "")), chip(p.label),
           p.section ? h("span", { class: "muted" }, p.section) : null,
           p.confidence != null ? h("span", { class: "muted" }, `conf ${p.confidence.toFixed(2)}`) : null),
         p.reasoning ? h("div", { class: "why" }, p.reasoning) : null,
@@ -234,7 +266,7 @@ function renderRunSelect(want) {
   // LLM runs first (strongest model last among them), the keyword baseline at the end.
   const runs = runsFor(state.version).slice().sort((a, b) =>
     (a.provider === "baseline") - (b.provider === "baseline") || a.model.localeCompare(b.model));
-  for (const r of runs) s.append(h("option", { value: r.id, selected: r.id === want }, `${r.model} (${r.provider === "openai" ? "openai-compatible" : r.provider})`));
+  for (const r of runs) s.append(h("option", { value: r.id, selected: r.id === want }, `${r.model} (${r.provider === "openai" ? "openai-compatible" : r.provider})${r.media === "video" ? " · video" : ""}`));
   if (!runs.length) s.append(h("option", null, "no runs for this version"));
 }
 
@@ -295,7 +327,7 @@ async function startReplay() {
     const reason = h("div", { class: "reason" });
     const think = h("div", { class: "think" }, status, h("div", { class: "shimmer" }),
       h("div", { class: "shimmer", style: "width:70%" }), reason);
-    clear($("stage")).append(h("div", null, phone(c), transcript(c)), think);
+    clear($("stage")).append(h("div", null, phone(c, null, true), transcript(c)), think);
     await sleep(900 / speed);
     for (const s of think.querySelectorAll(".shimmer")) s.remove();
     status.textContent = `${run.model} · reasoning`;

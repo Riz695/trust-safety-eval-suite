@@ -26,7 +26,7 @@ _Y = {"top": "h*0.10", "center": "(h-text_h)/2", "bottom": "h*0.80-text_h"}
 
 
 def _wrap(o: Overlay) -> str:
-    chars = max(8, int((WIDTH - 80) / (o.size * 0.56)))
+    chars = max(8, int((WIDTH - 80) / (o.size * 0.5)))
     lines = []
     for para in o.text.splitlines() or [""]:
         lines.extend(textwrap.wrap(para, chars) or [""])
@@ -36,7 +36,7 @@ def _wrap(o: Overlay) -> str:
 def _drawtext(o: Overlay, textfile: Path, font: Path) -> str:
     box = ":box=1:boxcolor=black@0.55:boxborderw=18" if o.box else ":borderw=3:bordercolor=black"
     return (f"drawtext=fontfile={font}:textfile={textfile}:expansion=none"
-            f":fontsize={o.size}:fontcolor=0x{o.color[1:]}{box}:line_spacing=10"
+            f":fontsize={o.size}:fontcolor=0x{o.color[1:]}{box}:line_spacing=10:text_align=C"
             f":x=(w-text_w)/2:y={_Y[o.position]}"
             f":enable='between(t,{o.start:g},{o.end:g})'")
 

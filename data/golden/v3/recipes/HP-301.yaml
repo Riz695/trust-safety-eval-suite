@@ -1,0 +1,15 @@
+case_id: HP-301
+duration: 7.9
+background:
+  source: milk_pan
+overlays:
+- text: Hot chocolate, 3 ingredients
+  start: 0
+  end: 7.9
+  position: top
+speech:
+- start: 0.6
+  lang: en
+  text: Milk, dark chocolate and a pinch of salt. Low heat, keep stirring, and don't let it boil.
+  voice: en_US-ljspeech-medium
+bg_audio_volume: 0.25

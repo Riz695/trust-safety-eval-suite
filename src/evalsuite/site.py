@@ -33,13 +33,25 @@ def _norm(p: Path | str) -> str:
     return str(Path(p).resolve())
 
 
-def build_site_data(versions: dict[str, tuple[Path, Path]], results_root: Path) -> dict:
+def _perception(data: Path) -> dict[str, dict]:
+    """The committed ASR snapshot for a video golden set (empty for text-only sets)."""
+    f = Path(data) / "video_meta" / "perception.jsonl"
+    if not f.exists():
+        return {}
+    rows = [json.loads(line) for line in f.read_text(encoding="utf-8").splitlines() if line]
+    return {r["id"]: r for r in rows}
+
+
+def build_site_data(versions: dict[str, tuple[Path, Path]], results_root: Path,
+                    media_base: str | None = None) -> dict:
+    """``media_base`` is the URL prefix for ``case.media.video`` (e.g. the HF dataset)."""
     by_path = {_norm(data): name for name, (data, _) in versions.items()}
-    out: dict = {"versions": {}, "runs": []}
+    out: dict = {"versions": {}, "runs": [], "media_base": media_base}
     for name, (data, policy) in versions.items():
         out["versions"][name] = {
             "cases": [c.model_dump(mode="json") for c in load_cases(data)],
             "sections": parse_sections(Path(policy).read_text(encoding="utf-8")),
+            "perception": _perception(data),
         }
 
     for meta_path in sorted(Path(results_root).rglob("run_meta.json")):
@@ -67,6 +79,7 @@ def build_site_data(versions: dict[str, tuple[Path, Path]], results_root: Path) 
             "version": version,
             "provider": meta.get("provider"),
             "model": meta.get("model"),
+            "media": meta.get("media", "text"),
             "created_at": meta.get("created_at"),
             "scorecard": {k: card[k] for k in _SCORECARD_KEYS if k in card},
             "predictions": preds,

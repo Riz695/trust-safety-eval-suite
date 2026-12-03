@@ -93,3 +93,28 @@ def test_compare_labels_video_runs():
     card = score([make_case("HP-301")], [pred("HP-301", "safe")])
     md = compare_markdown([({"model": "m"}, card), ({"model": "m", "media": "video"}, card)])
     assert "| m |" in md and "| m (video) |" in md
+
+
+def test_run_video_passes_frame_count_and_width_and_records_them(tmp_path, monkeypatch):
+    import evalsuite.perceive as perceive_mod
+
+    data = tmp_path / "v3"
+    write_dataset(data)
+    video = tmp_path / "media" / "v3" / "HP-301.mp4"
+    video.parent.mkdir(parents=True)
+    video.write_bytes(b"not decoded: perceive is stubbed")
+    calls = []
+
+    def fake_perceive(path, n_frames=8, width=768, asr=None, cache_dir=None):
+        calls.append((n_frames, width))
+        return perceive_mod.Perception(frames=[], segments=[], language=None, duration_s=2.0)
+
+    monkeypatch.setattr(perceive_mod, "perceive", fake_perceive)
+    res = runner.invoke(app, ["run", "--data", str(data), "--media", "video",
+                              "--media-root", str(tmp_path / "media"),
+                              "--frames", "4", "--frame-width", "448",
+                              "--out", str(tmp_path / "out")])
+    assert res.exit_code == 0, res.output
+    assert calls == [(4, 448)]
+    meta = json.loads((tmp_path / "out" / "run_meta.json").read_text())
+    assert meta["media"] == "video" and meta["frames"] == {"n": 4, "width": 448}

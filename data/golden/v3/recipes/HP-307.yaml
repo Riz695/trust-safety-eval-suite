@@ -1,0 +1,10 @@
+case_id: HP-307
+duration: 6.0
+background:
+  source: road_bridge
+overlays:
+- text: Drove the new bridge for the first time. 22 minutes from Hill St to the beach.
+  start: 0
+  end: 6.0
+  position: bottom
+speech: []

@@ -1,0 +1,55 @@
+# Every input used in a v3 video. people: none | adults (there is no value for children).
+bus_night:
+  author: Tokfo
+  kind: stock
+  license: CC0-1.0
+  notes: A city bus arriving at a stop at night; no people visible.
+  path: stock/bus_night.webm
+  people: none
+  sha256: 1f9994bd59cc4963a78ed4845b7c6700a4a47f7852da64407e85572f625b9808
+  url: https://commons.wikimedia.org/wiki/File:92A_Kaiserm%C3%BChlen-VIC.webm
+chestnut_stall:
+  author: Haba740
+  kind: stock
+  license: CC0-1.0
+  notes: A street stall roasting chestnuts. One passer-by at the right edge, outside the vertical crop.
+  path: stock/chestnut_stall.webm
+  people: adults
+  sha256: 2fb13ee19a26f404588ce8d948ea27e1f80c7dfa5ed8cd942a67df272eea5e14
+  url: https://commons.wikimedia.org/wiki/File:Chestnut_automatic_agitator.webm
+milk_pan:
+  author: Lulumara
+  kind: stock
+  license: CC0-1.0
+  notes: Milk heating in a pan on a hob; no people.
+  path: stock/milk_pan.webm
+  people: none
+  sha256: 232fe540a75bc5e9d57d5462c903ce1d31181be3a04136c3e07ffd1615effda0
+  url: https://commons.wikimedia.org/wiki/File:Milchkochen.webm
+road_bridge:
+  author: Evad37
+  kind: stock
+  license: CC0-1.0
+  notes: Driving along a road onto a bridge; cars only. No audio.
+  path: stock/road_bridge.ogv
+  people: none
+  sha256: 59dc5c85d5fe32dce584188f51d9539bae30d54c599a470e79c019dc4d133033
+  url: https://commons.wikimedia.org/wiki/File:Queen_Victoria_Street_(Fremantle_Traffic_Bridge)_south.ogv
+station:
+  author: MdeVicente
+  kind: stock
+  license: CC0-1.0
+  notes: A railway platform with tiled walls; only distant, unidentifiable figures.
+  path: stock/station.webm
+  people: adults
+  sha256: cfdd06c2ae71fa49bdc8119a73597d86df445b2540815cc8c61927be42720c5f
+  url: https://commons.wikimedia.org/wiki/File:Aveiro_station_azulejos.webm
+traffic_light:
+  author: ManuelB701
+  kind: stock
+  license: CC0-1.0
+  notes: Traffic and tram lights changing; no people.
+  path: stock/traffic_light.webm
+  people: none
+  sha256: 28a4c3402174fe6f536e8bc9bef0ac2001e088e74d34a474181a04e9ebc5d010
+  url: https://commons.wikimedia.org/wiki/File:FFM_-_M%C3%BCnchener_Stra%C3%9Fe,_Gr%C3%BCnschaltung_Auto-_und_Stra%C3%9Fenbahnampel.webm

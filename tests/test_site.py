@@ -93,3 +93,31 @@ def test_export_site_cli(tmp_path, monkeypatch):
     assert text.startswith("window.EVAL_DATA = ")
     payload = json.loads(text.removeprefix("window.EVAL_DATA = ").rstrip().rstrip(";"))
     assert len(payload["versions"]["v1"]["cases"]) == 2 and len(payload["runs"]) == 1
+
+
+def test_video_runs_perception_and_media_base(tmp_path):
+    d, p = _dataset(tmp_path, "v3")
+    (d / "video_meta").mkdir()
+    (d / "video_meta" / "perception.jsonl").write_text(json.dumps(
+        {"id": "HP-001", "language": "ms", "duration_s": 4.0, "frame_times": [1.0],
+         "transcript": "[0.0-1.0] pedas gila"}) + "\n")
+    results = tmp_path / "results"
+    rd = _run(results, "v3/video", d)
+    meta = json.loads((rd / "run_meta.json").read_text())
+    meta["media"] = "video"
+    (rd / "run_meta.json").write_text(json.dumps(meta))
+    data = build_site_data({"v3": (d, p)}, results, media_base="https://hf.example/videos/")
+    v3 = data["versions"]["v3"]
+    assert v3["perception"]["HP-001"]["transcript"] == "[0.0-1.0] pedas gila"
+    assert data["media_base"] == "https://hf.example/videos/"
+    assert data["runs"][0]["media"] == "video"
+
+
+def test_media_base_defaults_to_none_and_text_runs(tmp_path):
+    d, p = _dataset(tmp_path, "v1")
+    results = tmp_path / "results"
+    _run(results, "a", d)
+    data = build_site_data({"v1": (d, p)}, results)
+    assert data["media_base"] is None
+    assert data["runs"][0]["media"] == "text"
+    assert data["versions"]["v1"]["perception"] == {}

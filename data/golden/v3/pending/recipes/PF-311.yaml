@@ -1,0 +1,10 @@
+case_id: PF-311
+duration: 7.9
+background:
+  color: '#3a1f12'
+overlays: []
+speech:
+- start: 0.6
+  lang: tl
+  text: Ang anghang! Mamamatay na ako sa sili na 'to, pero ang sarap!
+  recording: REC-tl-01

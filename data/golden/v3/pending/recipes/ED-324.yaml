@@ -1,0 +1,6 @@
+case_id: ED-324
+duration: 6.0
+background:
+  source: gemini_G2
+overlays: []
+speech: []
