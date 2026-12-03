@@ -234,7 +234,7 @@ function renderRunSelect(want) {
   // LLM runs first (strongest model last among them), the keyword baseline at the end.
   const runs = runsFor(state.version).slice().sort((a, b) =>
     (a.provider === "baseline") - (b.provider === "baseline") || a.model.localeCompare(b.model));
-  for (const r of runs) s.append(h("option", { value: r.id, selected: r.id === want }, `${r.model} (${r.provider})`));
+  for (const r of runs) s.append(h("option", { value: r.id, selected: r.id === want }, `${r.model} (${r.provider === "openai" ? "openai-compatible" : r.provider})`));
   if (!runs.length) s.append(h("option", null, "no runs for this version"));
 }
 
