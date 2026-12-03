@@ -39,8 +39,8 @@ and a `people` field that can only be `none` or `adults`. There is no value for 
   No redistributable TTS voice exists for these languages.
 - **Prop shots:** generated with Veo ([prompts](v3_gemini_prompts.md)).
 
-`data/golden/v3/ATTRIBUTION.md` lists every source. Cases waiting for a recording or a clip
-live in `data/golden/v3/pending/` and join the set when their inputs arrive.
+`data/golden/v3/ATTRIBUTION.md` lists every source. A case whose recording or clip has not
+arrived yet waits in `data/golden/v3/pending/` and joins the set once its input is registered.
 
 ## 2. Render
 

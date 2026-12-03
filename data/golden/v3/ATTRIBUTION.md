@@ -14,6 +14,8 @@ inputs below are CC0, so no attribution is legally required, but it is given any
 | gemini_G1 | gemini | gemini-output | generated with Google Veo (Gemini) | none | gemini/G1.mp4 |
 | gemini_G2 | gemini | gemini-output | generated with Google Veo (Gemini) | none | gemini/G2.mp4 |
 | gemini_G3 | gemini | gemini-output | generated with Google Veo (Gemini) | adults | gemini/G3.mp4 |
+| gemini_G4 | gemini | gemini-output | generated with Google Veo (Gemini) | adults | gemini/G4.mp4 |
+| gemini_G5 | gemini | gemini-output | generated with Google Veo (Gemini) | none | gemini/G5.mp4 |
 | REC-ms-01 | recording | own-recording | dataset author (Riz695) | adults | recordings/REC-ms-01.m4a |
 | REC-ms-02 | recording | own-recording | dataset author (Riz695) | adults | recordings/REC-ms-02.m4a |
 | REC-ms-03 | recording | own-recording | dataset author (Riz695) | adults | recordings/REC-ms-03.m4a |
