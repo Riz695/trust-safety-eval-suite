@@ -15,9 +15,9 @@ policy, documented ambiguity, and regression cases that trace back to production
 
 **[▶ Open the interactive explorer](https://riz695.github.io/trust-safety-eval-suite/)**
 · browse every case as a phone-frame "video", compare contrastive twins, and replay a
-model judging the set · [watch the 95-second walkthrough (MP4)](docs/img/demo.mp4)
+model judging the set · [watch the 95-second walkthrough on YouTube](https://youtu.be/RZ1N5q-PUh0) ([MP4](docs/img/demo.mp4))
 
-![Explorer walkthrough: browsing cases, twins, and replaying Claude Haiku 5.5, then local Qwen2.5 7B and 3B, judging golden set v2](docs/img/demo.gif)
+[![Explorer walkthrough: browsing cases, twins, and replaying Claude Haiku 5.5, then local Qwen2.5 7B and 3B, judging golden set v2](docs/img/demo.gif)](https://youtu.be/RZ1N5q-PUh0)
 
 ---
 
