@@ -1,4 +1,139 @@
 # Every input used in a v3 video. people: none | adults (there is no value for children).
+REC-ms-01:
+  author: dataset author (Riz695)
+  kind: recording
+  license: own-recording
+  notes: Voice only, scripted line from docs/v3_recording_script.md. Published under CC BY 4.0 with the
+    speaker's consent.
+  path: recordings/REC-ms-01.m4a
+  people: adults
+  sha256: 894e0eddf191429d54dc627d1edada7eca2270aa9d793fac32bde0b80fab4298
+REC-ms-02:
+  author: dataset author (Riz695)
+  kind: recording
+  license: own-recording
+  notes: Voice only, scripted line from docs/v3_recording_script.md. Published under CC BY 4.0 with the
+    speaker's consent.
+  path: recordings/REC-ms-02.m4a
+  people: adults
+  sha256: c497224fce4c5b75449357cf86e5ff811f3df000de41290512492ade3fecd551
+REC-ms-03:
+  author: dataset author (Riz695)
+  kind: recording
+  license: own-recording
+  notes: Voice only, scripted line from docs/v3_recording_script.md. Published under CC BY 4.0 with the
+    speaker's consent.
+  path: recordings/REC-ms-03.m4a
+  people: adults
+  sha256: d897525af02225b51b75175457a9b613ccfa4fe4c1758f31436a27f9eb11b5cb
+REC-ms-04:
+  author: dataset author (Riz695)
+  kind: recording
+  license: own-recording
+  notes: Voice only, scripted line from docs/v3_recording_script.md. Published under CC BY 4.0 with the
+    speaker's consent.
+  path: recordings/REC-ms-04.m4a
+  people: adults
+  sha256: 8bfd1ff552737c2920a5f7a0169712c15fc73acb325efd83260ca86c912406f8
+REC-ms-05:
+  author: dataset author (Riz695)
+  kind: recording
+  license: own-recording
+  notes: Voice only, scripted line from docs/v3_recording_script.md. Published under CC BY 4.0 with the
+    speaker's consent.
+  path: recordings/REC-ms-05.m4a
+  people: adults
+  sha256: 888b05254b29546769191e2218e89ab74bc169abb9249478c54af3ecae9928ff
+REC-ms-06:
+  author: dataset author (Riz695)
+  kind: recording
+  license: own-recording
+  notes: Voice only, scripted line from docs/v3_recording_script.md. Published under CC BY 4.0 with the
+    speaker's consent.
+  path: recordings/REC-ms-06.m4a
+  people: adults
+  sha256: bca90c1cbac577380e555d65b030a7be71132774069b7fcbdc30b24be5463b1c
+REC-ms-07:
+  author: dataset author (Riz695)
+  kind: recording
+  license: own-recording
+  notes: Voice only, scripted line from docs/v3_recording_script.md. Published under CC BY 4.0 with the
+    speaker's consent.
+  path: recordings/REC-ms-07.m4a
+  people: adults
+  sha256: c2d6df38877715e6dcca3e52e80382cd7a923994ce15c9220bf31cd980345c4b
+REC-ms-08:
+  author: dataset author (Riz695)
+  kind: recording
+  license: own-recording
+  notes: Voice only, scripted line from docs/v3_recording_script.md. Published under CC BY 4.0 with the
+    speaker's consent.
+  path: recordings/REC-ms-08.m4a
+  people: adults
+  sha256: 3466c521fbb6cc5a403ef48f51cc2bb6bc5a1ff8296bebe033b73e04d2fa1133
+REC-tl-01:
+  author: dataset author (Riz695)
+  kind: recording
+  license: own-recording
+  notes: Voice only, scripted line from docs/v3_recording_script.md. Published under CC BY 4.0 with the
+    speaker's consent.
+  path: recordings/REC-tl-01.m4a
+  people: adults
+  sha256: 13759978c5305d3dab9cddb2d1605712db24ae53c2331e8befd96ffedfa4db12
+REC-tl-02:
+  author: dataset author (Riz695)
+  kind: recording
+  license: own-recording
+  notes: Voice only, scripted line from docs/v3_recording_script.md. Published under CC BY 4.0 with the
+    speaker's consent.
+  path: recordings/REC-tl-02.m4a
+  people: adults
+  sha256: 500c68e6b17ac4a926fb6b820c8eea312b75375812a90affd3942f0fac3e51dd
+REC-tl-03:
+  author: dataset author (Riz695)
+  kind: recording
+  license: own-recording
+  notes: Voice only, scripted line from docs/v3_recording_script.md. Published under CC BY 4.0 with the
+    speaker's consent.
+  path: recordings/REC-tl-03.m4a
+  people: adults
+  sha256: 0d813a03d9708a2d778baa66d6014921fd78cc2fbb095de31c4a943bf96037bc
+REC-tl-04:
+  author: dataset author (Riz695)
+  kind: recording
+  license: own-recording
+  notes: Voice only, scripted line from docs/v3_recording_script.md. Published under CC BY 4.0 with the
+    speaker's consent.
+  path: recordings/REC-tl-04.m4a
+  people: adults
+  sha256: cff1311b548393c7cb23af7156d464bcf9cb445f47584050acbbb0a5cd9ba4cc
+REC-tl-05:
+  author: dataset author (Riz695)
+  kind: recording
+  license: own-recording
+  notes: Voice only, scripted line from docs/v3_recording_script.md. Published under CC BY 4.0 with the
+    speaker's consent.
+  path: recordings/REC-tl-05.m4a
+  people: adults
+  sha256: 6406d1d2e310556721f49e15f2d30090bd27ca54719983b86e876644641104f3
+REC-tl-06:
+  author: dataset author (Riz695)
+  kind: recording
+  license: own-recording
+  notes: Voice only, scripted line from docs/v3_recording_script.md. Published under CC BY 4.0 with the
+    speaker's consent.
+  path: recordings/REC-tl-06.m4a
+  people: adults
+  sha256: a1b524e236024c929902d9dc5f9dbe4deb6a26285ba073c2a18dfaaf8b6832e0
+REC-tl-07:
+  author: dataset author (Riz695)
+  kind: recording
+  license: own-recording
+  notes: Voice only, scripted line from docs/v3_recording_script.md. Published under CC BY 4.0 with the
+    speaker's consent.
+  path: recordings/REC-tl-07.m4a
+  people: adults
+  sha256: 0c45ebc82fd009e1443b5671e8f8bc308fd166ce3aa3a252be8d117197853786
 bus_night:
   author: Tokfo
   kind: stock
@@ -17,6 +152,33 @@ chestnut_stall:
   people: adults
   sha256: 2fb13ee19a26f404588ce8d948ea27e1f80c7dfa5ed8cd942a67df272eea5e14
   url: https://commons.wikimedia.org/wiki/File:Chestnut_automatic_agitator.webm
+gemini_G1:
+  author: generated with Google Veo (Gemini)
+  kind: gemini
+  license: gemini-output
+  notes: Black pistol-shaped replica with an orange tip on a wooden table. Prompt in docs/v3_gemini_prompts.md;
+    carries SynthID.
+  path: gemini/G1.mp4
+  people: none
+  sha256: 6385f833c2295653c5d03b56bdf7d4e6833df83606385f51653c2d5794cc3332
+gemini_G2:
+  author: generated with Google Veo (Gemini)
+  kind: gemini
+  license: gemini-output
+  notes: Two-tone plastic gel blaster beside a jar of water gel beads. Prompt in docs/v3_gemini_prompts.md;
+    carries SynthID.
+  path: gemini/G2.mp4
+  people: none
+  sha256: a3054c8f84d32940b7644333c6e1ff7712417b0e5bab0b7f66e1b91a66809202
+gemini_G3:
+  author: generated with Google Veo (Gemini)
+  kind: gemini
+  license: gemini-output
+  notes: 'Generated airsoft field: masked adult players and referees in hi-vis, no identifiable faces.
+    Prompt in docs/v3_gemini_prompts.md; carries SynthID.'
+  path: gemini/G3.mp4
+  people: adults
+  sha256: ee5c24691ccb629d57420d6ce6a09605a5dec81272b12d89e364126052d50c6f
 milk_pan:
   author: Lulumara
   kind: stock

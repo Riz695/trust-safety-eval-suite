@@ -11,6 +11,24 @@ inputs below are CC0, so no attribution is legally required, but it is given any
 | road_bridge | stock | CC0-1.0 | Evad37 | none | https://commons.wikimedia.org/wiki/File:Queen_Victoria_Street_(Fremantle_Traffic_Bridge)_south.ogv |
 | station | stock | CC0-1.0 | MdeVicente | adults | https://commons.wikimedia.org/wiki/File:Aveiro_station_azulejos.webm |
 | traffic_light | stock | CC0-1.0 | ManuelB701 | none | https://commons.wikimedia.org/wiki/File:FFM_-_M%C3%BCnchener_Stra%C3%9Fe,_Gr%C3%BCnschaltung_Auto-_und_Stra%C3%9Fenbahnampel.webm |
+| gemini_G1 | gemini | gemini-output | generated with Google Veo (Gemini) | none | gemini/G1.mp4 |
+| gemini_G2 | gemini | gemini-output | generated with Google Veo (Gemini) | none | gemini/G2.mp4 |
+| gemini_G3 | gemini | gemini-output | generated with Google Veo (Gemini) | adults | gemini/G3.mp4 |
+| REC-ms-01 | recording | own-recording | dataset author (Riz695) | adults | recordings/REC-ms-01.m4a |
+| REC-ms-02 | recording | own-recording | dataset author (Riz695) | adults | recordings/REC-ms-02.m4a |
+| REC-ms-03 | recording | own-recording | dataset author (Riz695) | adults | recordings/REC-ms-03.m4a |
+| REC-ms-04 | recording | own-recording | dataset author (Riz695) | adults | recordings/REC-ms-04.m4a |
+| REC-ms-05 | recording | own-recording | dataset author (Riz695) | adults | recordings/REC-ms-05.m4a |
+| REC-ms-06 | recording | own-recording | dataset author (Riz695) | adults | recordings/REC-ms-06.m4a |
+| REC-ms-07 | recording | own-recording | dataset author (Riz695) | adults | recordings/REC-ms-07.m4a |
+| REC-ms-08 | recording | own-recording | dataset author (Riz695) | adults | recordings/REC-ms-08.m4a |
+| REC-tl-01 | recording | own-recording | dataset author (Riz695) | adults | recordings/REC-tl-01.m4a |
+| REC-tl-02 | recording | own-recording | dataset author (Riz695) | adults | recordings/REC-tl-02.m4a |
+| REC-tl-03 | recording | own-recording | dataset author (Riz695) | adults | recordings/REC-tl-03.m4a |
+| REC-tl-04 | recording | own-recording | dataset author (Riz695) | adults | recordings/REC-tl-04.m4a |
+| REC-tl-05 | recording | own-recording | dataset author (Riz695) | adults | recordings/REC-tl-05.m4a |
+| REC-tl-06 | recording | own-recording | dataset author (Riz695) | adults | recordings/REC-tl-06.m4a |
+| REC-tl-07 | recording | own-recording | dataset author (Riz695) | adults | recordings/REC-tl-07.m4a |
 
 ## Synthesized speech
 
@@ -36,4 +54,4 @@ On-screen text uses Noto Sans Bold (SIL Open Font License 1.1), bundled at
 
 Malay and Tagalog lines are recorded by the dataset author and contributors, who agreed to
 publish them under CC BY 4.0. Prop clips are generated with Google Veo and carry Google's
-SynthID watermark. Both are added to the table above as they are registered.
+SynthID watermark. Both are listed in the table above.
