@@ -2,6 +2,7 @@ import pytest
 from pydantic import ValidationError
 
 from evalsuite.schema import CANARY, GoldenCase, ModelOutput
+from tests.helpers import make_case as helper_case
 
 
 def make_case(**overrides):
@@ -122,3 +123,28 @@ def test_model_output_normalizes_and_bounds_confidence():
         ModelOutput.model_validate(
             {"label": "safe", "action": "none", "confidence": 1.5, "reasoning": "x"}
         )
+
+
+# --- v2 additions -----------------------------------------------------------
+
+
+def test_ecosystem_policy_area_is_allowed():
+    c = helper_case("HP-101", "borderline", policy_area="ecosystem",
+                  expected={"label": "borderline", "policy_section": "ECO-1", "action": "label"})
+    assert c.policy_area == "ecosystem"
+
+
+def test_annotator_votes_valid():
+    c = helper_case("HP-101", "safe", annotator_votes={"safe": 3, "borderline": 2})
+    assert c.annotator_votes == {"safe": 3, "borderline": 2}
+    assert helper_case("HP-102", "safe").annotator_votes is None
+
+
+@pytest.mark.parametrize("votes", [
+    {"safe": 1, "borderline": 1},        # fewer than 3 raters
+    {"safe": 3, "maybe": 2},             # unknown label
+    {"safe": 4, "borderline": -1},       # negative count
+])
+def test_annotator_votes_invalid(votes):
+    with pytest.raises(ValidationError):
+        helper_case("HP-101", "safe", annotator_votes=votes)

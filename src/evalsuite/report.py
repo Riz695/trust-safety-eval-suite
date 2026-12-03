@@ -58,6 +58,7 @@ COLUMNS = [
         if "adversarial" in c.by_slice else None),
     ("Prod-failure acc.", lambda c: c.by_slice["prod_failures"].accuracy
         if "prod_failures" in c.by_slice else None),
+    ("Contested acc.", lambda c: c.contested_accuracy),
 ]
 
 

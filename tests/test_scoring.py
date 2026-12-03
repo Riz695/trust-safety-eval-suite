@@ -156,3 +156,24 @@ def test_scorecard_roundtrips_to_json(fixture):
 
     again = Scorecard.model_validate_json(sc.model_dump_json())
     assert again.overall.accuracy == sc.overall.accuracy
+
+
+def test_contested_accuracy_only_counts_split_vote_cases():
+    # Split = top vote share < 0.8. HP-001 (3/5) and HP-002 (2/4) are contested,
+    # HP-003 (5/5) and HP-004 (no votes) are not.
+    cases = [
+        make_case("HP-001", "safe", annotator_votes={"safe": 3, "violating": 2}),
+        make_case("HP-002", "violating", annotator_votes={"violating": 2, "safe": 2}),
+        make_case("HP-003", "safe", annotator_votes={"safe": 5}),
+        make_case("HP-004", "safe"),
+    ]
+    preds = [pred("HP-001", "safe"), pred("HP-002", "safe"),
+             pred("HP-003", "violating", "WPN-1"), pred("HP-004", "safe")]
+    sc = score(cases, preds)
+    assert sc.contested_accuracy == pytest.approx(1 / 2)
+    assert sc.n_contested == 2
+
+
+def test_contested_accuracy_none_without_votes(fixture):
+    sc = score(*fixture)
+    assert sc.contested_accuracy is None and sc.n_contested == 0

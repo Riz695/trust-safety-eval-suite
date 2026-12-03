@@ -20,7 +20,7 @@ jobs:
       - name: Unit + dataset acceptance tests
         run: uv run pytest -q
       - name: Validate dataset (schema, duplicates, split leakage)
-        run: uv run evalsuite validate data/golden/v1
+        run: uv run evalsuite validate --dataset v1
       - name: Baseline eval (no API key needed)
         run: uv run evalsuite run --provider baseline --out /tmp/baseline
       - name: Regression gate vs committed baseline
@@ -28,3 +28,30 @@ jobs:
           uv run evalsuite gate /tmp/baseline/scorecard.json
           --thresholds thresholds.baseline.yaml
           --reference results/baseline-keyword-v1/scorecard.json
+      - name: Validate golden set v2
+        run: uv run evalsuite validate --dataset v2
+      - name: Baseline eval on v2
+        run: uv run evalsuite run --provider baseline --dataset v2 --out /tmp/baseline-v2
+      - name: Regression gate v2 vs committed baseline
+        run: >
+          uv run evalsuite gate /tmp/baseline-v2/scorecard.json
+          --thresholds thresholds.baseline.yaml
+          --reference results/v2/baseline-keyword-v1/scorecard.json
+
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: uv sync
+      - name: Export explorer data
+        run: uv run evalsuite export-site --out site/data.js
+      - name: Install Playwright
+        run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - name: Explorer smoke test (loads, escapes hostile HTML, replays a run)
+        run: node scripts/smoke_site.mjs

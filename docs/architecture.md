@@ -19,6 +19,9 @@ flowchart LR
     SC --> G[gate.check_gate<br/>thresholds.yaml]
     SC --> RP[report.render_report<br/>report.html]
     SC --> CMP[report.compare_markdown]
+    PR --> ST[site.build_site_data<br/>evalsuite export-site]
+    L --> ST
+    ST --> WEB[(site/data.js<br/>static explorer · GitHub Pages)]
 ```
 
 ## Modules
@@ -35,7 +38,8 @@ flowchart LR
 | [`scoring.py`](../src/evalsuite/scoring.py) | Computes the metrics, the confusion matrix, the failure list and the bootstrap CI. See [metrics.md](metrics.md). |
 | [`gate.py`](../src/evalsuite/gate.py) | Applies floors, ceilings and regression limits. Returns readable failure messages. |
 | [`report.py`](../src/evalsuite/report.py) | Renders the self-contained HTML report (Jinja2 with autoescaping, because the dataset contains hostile HTML on purpose) and the Markdown comparison table. |
-| [`cli.py`](../src/evalsuite/cli.py) | The `validate`, `run`, `score`, `report`, `compare` and `gate` commands. |
+| [`site.py`](../src/evalsuite/site.py) | Bundles every golden set and committed run into `site/data.js` for the static explorer. Case text stays raw; the page renders it with `textContent` only, because the data contains hostile HTML on purpose. |
+| [`cli.py`](../src/evalsuite/cli.py) | The `validate`, `run`, `score`, `report`, `compare`, `gate` and `export-site` commands. `--dataset v1\|v2` picks a golden set and its policy together. |
 
 ## Design decisions
 

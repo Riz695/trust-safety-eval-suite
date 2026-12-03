@@ -23,8 +23,26 @@ from .scoring import Scorecard, score
 app = typer.Typer(add_completion=False, no_args_is_help=True,
                   help="Golden-dataset eval harness for LLM content-moderation classifiers.")
 
-DEFAULT_DATA = Path("data/golden/v1")
-DEFAULT_POLICY = Path("policies/clipstream_policy_v1.md")
+DATASETS: dict[str, tuple[Path, Path]] = {
+    "v1": (Path("data/golden/v1"), Path("policies/clipstream_policy_v1.md")),
+    "v2": (Path("data/golden/v2"), Path("policies/clipstream_policy_v2.md")),
+}
+DEFAULT_DATA, DEFAULT_POLICY = DATASETS["v1"]
+DatasetOpt = Annotated[
+    str | None,
+    typer.Option("--dataset", help="Named dataset (v1 | v2): sets --data and --policy"),
+]
+
+
+def _resolve(dataset: str | None, data: Path | None, policy: Path | None = None):
+    """--dataset fills in whichever of data/policy was not given explicitly."""
+    if dataset is not None:
+        if dataset not in DATASETS:
+            typer.echo(f"ERROR unknown dataset {dataset!r}; choose from {sorted(DATASETS)}")
+            raise typer.Exit(2)
+        d, p = DATASETS[dataset]
+        return data or d, policy or p
+    return data or DEFAULT_DATA, policy or DEFAULT_POLICY
 
 
 def _load(data: Path):
@@ -36,9 +54,11 @@ def _load(data: Path):
 
 
 @app.command()
-def validate(data: Annotated[Path, typer.Argument()] = DEFAULT_DATA,
+def validate(data: Annotated[Path | None, typer.Argument()] = None,
+             dataset: DatasetOpt = None,
              threshold: float = 0.8) -> None:
     """Schema-validate every case and run dataset QA (duplicates, split leakage)."""
+    data, _ = _resolve(dataset, data)
     cases = _load(data)
     rep = qa_report(cases, threshold=threshold)
     typer.echo(f"{rep['n_cases']} cases · dev ratio {rep['dev_ratio']}")
@@ -56,8 +76,9 @@ def validate(data: Annotated[Path, typer.Argument()] = DEFAULT_DATA,
 def run(
     provider: Annotated[str, typer.Option(help="baseline | anthropic | openai")] = "baseline",
     model: Annotated[str | None, typer.Option(help="Model id for the provider")] = None,
-    data: Path = DEFAULT_DATA,
-    policy: Path = DEFAULT_POLICY,
+    dataset: DatasetOpt = None,
+    data: Path | None = None,
+    policy: Path | None = None,
     out: Annotated[Path | None, typer.Option(help="Run directory")] = None,
     slice: Annotated[list[str] | None, typer.Option("--slice")] = None,
     split: Annotated[list[str] | None, typer.Option("--split")] = None,
@@ -71,6 +92,7 @@ def run(
     from .providers import get_provider
     from .runner import run_eval
 
+    data, policy = _resolve(dataset, data, policy)
     cases = filter_cases(_load(data), slices=slice, splits=split, tags=tag)
     if limit:
         cases = cases[:limit]
@@ -113,9 +135,10 @@ def run(
 
 
 @app.command("score")
-def score_cmd(run_dir: Path, data: Path = DEFAULT_DATA) -> None:
+def score_cmd(run_dir: Path, data: Path | None = None) -> None:
     """Re-score an existing run (e.g. after a label fix) without calling the model."""
     meta = json.loads((run_dir / "run_meta.json").read_text())
+    data = data or Path(meta.get("dataset", DEFAULT_DATA))
     preds = load_predictions(run_dir / "predictions.jsonl")
     ids = {p.case_id for p in preds}
     cases = [c for c in _load(data) if c.id in ids]
@@ -125,9 +148,10 @@ def score_cmd(run_dir: Path, data: Path = DEFAULT_DATA) -> None:
 
 
 @app.command()
-def report(run_dir: Path, data: Path = DEFAULT_DATA) -> None:
+def report(run_dir: Path, data: Path | None = None) -> None:
     """Render run_dir/report.html."""
     meta = json.loads((run_dir / "run_meta.json").read_text())
+    data = data or Path(meta.get("dataset", DEFAULT_DATA))
     card = Scorecard.model_validate_json((run_dir / "scorecard.json").read_text())
     preds = load_predictions(run_dir / "predictions.jsonl")
     html = render_report(meta, card, _load(data), preds)
@@ -165,3 +189,17 @@ def gate(
 
 if __name__ == "__main__":
     app()
+
+
+@app.command("export-site")
+def export_site(
+    out: Annotated[Path, typer.Option(help="Output data.js")] = Path("site/data.js"),
+    results: Annotated[Path, typer.Option(help="Root of committed runs")] = Path("results"),
+) -> None:
+    """Bundle every golden set and committed run for the static explorer (site/)."""
+    from .site import build_site_data, write_site_data
+
+    data = build_site_data(DATASETS, results)
+    write_site_data(data, out)
+    n = sum(len(v["cases"]) for v in data["versions"].values())
+    typer.echo(f"wrote {out}: {n} cases, {len(data['runs'])} runs")

@@ -85,3 +85,25 @@ def test_report_and_compare(tmp_path):
     assert "ADV-001" in html and "Confusion" in html
     r = runner.invoke(app, ["compare", str(out), str(out)])
     assert r.exit_code == 0 and "| keyword-v1 |" in r.output
+
+
+def test_dataset_shortcut_resolves_data_and_policy(monkeypatch, tmp_path):
+    from evalsuite import cli
+
+    d, policy = _data(tmp_path)
+    monkeypatch.setitem(cli.DATASETS, "vX", (d, policy))
+    out = tmp_path / "run"
+    r = runner.invoke(app, ["run", "--dataset", "vX", "--out", str(out)])
+    assert r.exit_code == 0, r.output
+    meta = json.loads((out / "run_meta.json").read_text())
+    assert meta["dataset"] == str(d) and meta["policy"] == str(policy)
+    # report/score default to the dataset recorded in run_meta
+    assert runner.invoke(app, ["report", str(out)]).exit_code == 0
+    assert runner.invoke(app, ["score", str(out)]).exit_code == 0
+    r = runner.invoke(app, ["validate", "--dataset", "vX"])
+    assert r.exit_code == 0 and "3 cases" in r.output
+
+
+def test_unknown_dataset_is_an_error():
+    r = runner.invoke(app, ["run", "--dataset", "v99"])
+    assert r.exit_code != 0

@@ -1,0 +1,16 @@
+{
+  "provider": "baseline",
+  "model": "keyword-v1",
+  "effort": null,
+  "dataset": "data/golden/v2",
+  "policy": "policies/clipstream_policy_v2.md",
+  "policy_sha256": "a04f996700c62452b685292a563a65779ec53e8f6c2212de7245f4a2faabfa92",
+  "filters": {
+    "slice": null,
+    "split": null,
+    "tag": null,
+    "limit": null
+  },
+  "n_cases": 167,
+  "created_at": "2026-12-03T08-10-40Z"
+}
