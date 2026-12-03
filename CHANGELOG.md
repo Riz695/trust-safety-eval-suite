@@ -31,6 +31,9 @@ A new set in `data/golden/v3/`, scored against policy v2. Every case is a real M
 - New metric: perception gap (text accuracy minus video accuracy, with the lost and gained
   cases).
 - Explorer: v3 cases play the real video, with the transcript the model heard.
+- Explorer: "Read aloud" speaks that transcript in step with the video, using the browser's
+  speech synthesis. It mutes the original audio, stops when the video pauses, and resumes
+  from the current line; unmuting the video turns it off.
 - `scripts/publish_hf.py` publishes the sets and videos to a Hugging Face dataset. It checks
   every file against the manifest first.
 

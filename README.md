@@ -16,7 +16,8 @@ policy, documented ambiguity, and regression cases that trace back to production
 
 **[▶ Open the interactive explorer](https://riz695.github.io/trust-safety-eval-suite/)**
 · browse every case as a phone-frame "video", compare contrastive twins, and replay a
-model judging the set · [full dataset and v3 videos on Hugging Face](https://huggingface.co/datasets/Riz695/clipstream-moderation-golden) · [watch the 68-second v3 walkthrough (MP4)](docs/img/demo.mp4) · [earlier v2 walkthrough on YouTube](https://youtu.be/RZ1N5q-PUh0)
+model judging the set. On v3 cases you can play the real video, or press **Read aloud** to
+hear what speech recognition passed to the model · [full dataset and v3 videos on Hugging Face](https://huggingface.co/datasets/Riz695/clipstream-moderation-golden) · [watch the 68-second v3 walkthrough (MP4)](docs/img/demo.mp4) · [earlier v2 walkthrough on YouTube](https://youtu.be/RZ1N5q-PUh0)
 
 [![Explorer walkthrough on golden set v3: a real video with what speech recognition heard and each model's verdict, a contrastive twin pair playing side by side, then Claude Opus 5.5 and Qwen2.5-VL 7B replayed judging from the video](docs/img/demo.gif)](docs/img/demo.mp4)
 

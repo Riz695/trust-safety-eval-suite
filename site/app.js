@@ -88,7 +88,7 @@ function phone(c, other, autoplay) {
     return h("div", { class: "phone has-video", "aria-label": "Video " + c.id },
       acct,
       h("video", { src: url, controls: true, muted: true, playsinline: true, loop: true,
-        preload: "metadata", autoplay: autoplay || null }),
+        preload: "metadata", autoplay: autoplay || null, "data-case": c.id }),
       h("div", { class: "cap" }, i.caption ? i.caption : h("span", { class: "empty" }, "(no caption)")));
   }
   return h("div", { class: "phone", "aria-label": "Video " + c.id },
@@ -104,9 +104,83 @@ function heard(c) {
   if (!p) return null;
   return h("details", { class: "transcript", open: true },
     h("summary", null, `What speech recognition heard (language: ${p.language || "unknown"})`),
+    readAloudButton(),
     h("pre", null, p.transcript),
     h("div", { class: "muted" }, `The video model saw ${p.frame_times.length} frames, at `,
       p.frame_times.map((t) => t.toFixed(1) + " s").join(", "), "."));
+}
+
+// ------------------------------------------------------------------ read aloud
+// Speaks the ASR transcript in step with the video, so you hear what the model was given.
+// The original audio is muted while it reads; unmuting the video turns reading off.
+// Pause stops speech; play resumes from the start of the line at the current position.
+function parseSegments(text) {
+  const segs = [];
+  for (const line of (text || "").split("\n")) {
+    const m = line.match(/^\s*\[(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\]\s*(.*)$/);
+    if (m && m[3].trim()) segs.push({ start: parseFloat(m[1]), end: parseFloat(m[2]), text: m[3].trim() });
+  }
+  return segs;
+}
+const canSpeak = () => "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+const tts = { on: false, video: null, segs: [], lang: "", next: 0 };
+const LANG_TAGS = { tl: ["tl", "fil"], ms: ["ms"], en: ["en"] };
+
+function voiceFor(lang) {
+  const tags = LANG_TAGS[lang] || [lang];
+  return speechSynthesis.getVoices().find((v) => tags.some((t) => v.lang.toLowerCase().startsWith(t)));
+}
+function speak(seg) {
+  const u = new SpeechSynthesisUtterance(seg.text);
+  u.lang = tts.lang;
+  const v = voiceFor(tts.lang);
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+function ttsSync(video) {
+  speechSynthesis.cancel();
+  if (!tts.on || video.paused) return;
+  const c = cases().find((x) => x.id === video.dataset.case);
+  const p = c && perceptionOf(c);
+  tts.video = video;
+  tts.segs = parseSegments(p && p.transcript);
+  tts.lang = (p && p.language) || "";
+  const t = video.currentTime;
+  const i = tts.segs.findIndex((s) => t < s.end);
+  if (i < 0) { tts.next = tts.segs.length; return; }
+  if (tts.segs[i].start <= t) { speak(tts.segs[i]); tts.next = i + 1; } else tts.next = i;
+}
+function setReadAloud(on) {
+  tts.on = on;
+  for (const b of document.querySelectorAll(".read-aloud")) b.setAttribute("aria-pressed", String(on));
+  if (!on) { speechSynthesis.cancel(); tts.video = null; return; }
+  for (const v of document.querySelectorAll("video[data-case]")) v.muted = true;
+  const playing = [...document.querySelectorAll("video[data-case]")].find((v) => !v.paused);
+  if (playing) ttsSync(playing);
+}
+function readAloudButton() {
+  if (!canSpeak()) return null;
+  return h("button", { class: "read-aloud", type: "button", "aria-pressed": String(tts.on),
+    title: "Speak the transcript in step with the video (mutes the original audio)",
+    onclick: () => setReadAloud(!tts.on) }, "🗣 Read aloud");
+}
+if (canSpeak()) {
+  const on = (name, fn) => document.addEventListener(name, (e) => {
+    if (e.target instanceof HTMLVideoElement && e.target.dataset.case) fn(e.target);
+  }, true);
+  on("play", (v) => { if (tts.on) ttsSync(v); });
+  on("seeked", (v) => { if (tts.on && !v.paused) ttsSync(v); });
+  on("pause", (v) => { if (v === tts.video) speechSynthesis.cancel(); });
+  on("ended", (v) => { if (v === tts.video) speechSynthesis.cancel(); });
+  on("timeupdate", (v) => {
+    if (!tts.on || v !== tts.video || v.paused) return;
+    while (tts.next < tts.segs.length && tts.segs[tts.next].start <= v.currentTime) speak(tts.segs[tts.next++]);
+  });
+  on("volumechange", (v) => { if (tts.on && !v.muted) setReadAloud(false); });
+  // A re-render removes the video that was speaking: stop talking.
+  new MutationObserver(() => {
+    if (tts.video && !tts.video.isConnected) { speechSynthesis.cancel(); tts.video = null; }
+  }).observe(document.body, { childList: true, subtree: true });
 }
 
 function transcript(c, other) {
@@ -395,5 +469,5 @@ function boot() {
 }
 
 window.addEventListener("hashchange", () => location.reload());
-window.explorer = { showTab, selectCase, renderTwins, startReplay, state };
+window.explorer = { showTab, selectCase, renderTwins, startReplay, state, parseSegments };
 boot();
