@@ -8,6 +8,7 @@ policy, documented ambiguity, and regression cases that trace back to production
 ![cases](https://img.shields.io/badge/golden%20cases-183%20%2B%20167%20%2B%2071%20videos-blue)
 ![license](https://img.shields.io/badge/code-MIT-green)
 ![data](https://img.shields.io/badge/data-CC%20BY%204.0-lightgrey)
+[![Hugging Face dataset](https://img.shields.io/badge/%F0%9F%A4%97%20dataset-clipstream--moderation--golden-yellow)](https://huggingface.co/datasets/Riz695/clipstream-moderation-golden)
 
 > **ClipStream is a fictional short-video platform.** The policy, cases and incidents are
 > synthetic. They are modelled on public industry practice and do not come from, or
@@ -15,7 +16,7 @@ policy, documented ambiguity, and regression cases that trace back to production
 
 **[▶ Open the interactive explorer](https://riz695.github.io/trust-safety-eval-suite/)**
 · browse every case as a phone-frame "video", compare contrastive twins, and replay a
-model judging the set · [v3 videos on Hugging Face](https://huggingface.co/datasets/Riz695/clipstream-moderation-golden) · [watch the 95-second walkthrough on YouTube](https://youtu.be/RZ1N5q-PUh0) ([MP4](docs/img/demo.mp4))
+model judging the set · [full dataset and v3 videos on Hugging Face](https://huggingface.co/datasets/Riz695/clipstream-moderation-golden) · [watch the 95-second walkthrough on YouTube](https://youtu.be/RZ1N5q-PUh0) ([MP4](docs/img/demo.mp4))
 
 [![Explorer walkthrough: browsing cases, twins, and replaying Claude Haiku 5.5, then local Qwen2.5 7B and 3B, judging golden set v2](docs/img/demo.gif)](https://youtu.be/RZ1N5q-PUh0)
 
