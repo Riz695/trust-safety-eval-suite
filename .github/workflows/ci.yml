@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: uv sync --all-extras
+      - name: Lint
+        run: uv run ruff check .
+      - name: Unit + dataset acceptance tests
+        run: uv run pytest -q
+      - name: Validate dataset (schema, duplicates, split leakage)
+        run: uv run evalsuite validate data/golden/v1
+      - name: Baseline eval (no API key needed)
+        run: uv run evalsuite run --provider baseline --out /tmp/baseline
+      - name: Regression gate vs committed baseline
+        run: >
+          uv run evalsuite gate /tmp/baseline/scorecard.json
+          --thresholds thresholds.baseline.yaml
+          --reference results/baseline-keyword-v1/scorecard.json

@@ -1,0 +1,39 @@
+name: Live model eval
+
+# Manual only: runs a real model and costs money. Needs the ANTHROPIC_API_KEY secret.
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Claude model id"
+        default: "claude-opus-5-5"
+      effort:
+        description: "Effort (low | medium | high | xhigh | max); blank for model default"
+        default: ""
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --all-extras
+      - name: Run
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MODEL: ${{ inputs.model }}
+          EFFORT: ${{ inputs.effort }}
+        run: |
+          uv run evalsuite run --provider anthropic --model "$MODEL" \
+            ${EFFORT:+--effort "$EFFORT"} --out "results/$MODEL"
+          uv run evalsuite report "results/$MODEL"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eval-${{ inputs.model }}
+          path: results/${{ inputs.model }}
+      - name: Release gate
+        env:
+          MODEL: ${{ inputs.model }}
+        run: uv run evalsuite gate "results/$MODEL/scorecard.json" --thresholds thresholds.yaml

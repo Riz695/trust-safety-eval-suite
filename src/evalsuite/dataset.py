@@ -44,7 +44,9 @@ def load_cases(path: str | Path) -> list[GoldenCase]:
                 except ValidationError as e:
                     raise DatasetError(f"{where}: {e}") from e
                 if case.id in seen:
-                    raise DatasetError(f"{where}: duplicate id {case.id} (first in {seen[case.id]})")
+                    raise DatasetError(
+                        f"{where}: duplicate id {case.id} (first in {seen[case.id]})"
+                    )
                 seen[case.id] = where
                 cases.append(case)
     return cases
