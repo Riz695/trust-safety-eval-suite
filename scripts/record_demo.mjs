@@ -1,8 +1,14 @@
-// Record a ~75 s walkthrough of the explorer to a .webm (convert with ffmpeg afterwards).
+// Record a ~90 s walkthrough of the explorer to a .webm (convert with ffmpeg afterwards).
 // Usage: node scripts/record_demo.mjs <out_dir>
 //   env CHROMIUM_PATH=/path/to/chrome   (optional: use an existing Chromium build)
+//   env WEBM_DIR=/path/to/webm          (optional: VP9 copies of the v3 videos, see below)
 // Needs the `playwright` npm package. Run `uv run evalsuite export-site` first.
+//
+// Playwright's bundled Chromium cannot decode H.264, so the v3 MP4s do not play in it.
+// With WEBM_DIR set, every request for a v3 video is answered with <WEBM_DIR>/<id>.webm
+// instead; make those with ffmpeg (-c:v libvpx-vp9). The published site is unchanged.
 import { chromium } from "playwright";
+import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -12,43 +18,49 @@ const size = { width: 1280, height: 800 };
 const browser = await chromium.launch(
   process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 const ctx = await browser.newContext({ viewport: size, recordVideo: { dir: outDir, size } });
+if (process.env.WEBM_DIR) {
+  await ctx.route(/\/videos\/v3\/[^/]+\.mp4$/, (route) => {
+    const id = path.basename(new URL(route.request().url()).pathname, ".mp4");
+    const file = path.join(process.env.WEBM_DIR, id + ".webm");
+    if (!fs.existsSync(file)) return route.abort();
+    return route.fulfill({ status: 200, contentType: "video/webm", body: fs.readFileSync(file) });
+  });
+}
 const page = await ctx.newPage();
 const wait = (ms) => page.waitForTimeout(ms);
-const smoothScroll = (sel, y) => page.$eval(sel, (el, y) => el.scrollTo({ top: y, behavior: "smooth" }), y);
+const playAll = () => page.$$eval("video", (vs) => vs.forEach((v) => { v.currentTime = 0; v.play(); }));
+const scrollDetail = (y) => page.$eval("#case-detail", (el, y) => el.scrollTo({ top: y, behavior: "smooth" }), y)
+  .catch(() => page.mouse.wheel(0, y));
 
-// 1. Dataset tab: a gun-cue trap pair, then an ecosystem case with model verdicts.
-await page.goto(site + "#version=v2&case=HP-104");
-await page.waitForSelector("#case-detail .phone");
-await wait(3500);
-await page.selectOption("#filters select >> nth=3", "cue_trap");
-await wait(1200);
-for (const id of ["HP-103", "HP-102", "ED-141"]) {
-  await page.click(`#case-list .row:has(.id:text-is("${id}"))`);
-  await wait(3000);
-}
-await page.selectOption("#filters select >> nth=3", "");
-await page.selectOption("#filters select >> nth=1", "ecosystem");
-await wait(800);
-await page.click('#case-list .row:has(.id:text-is("HP-121"))');
-await wait(3500);
-await page.mouse.wheel(0, 500);
-await wait(3000);
-await page.mouse.wheel(0, -500);
-
-// 2. Twins: the buried-evidence travel vlog (same words, one sentence flipped).
-await page.click('.tabs button[data-tab="twins"]');
-await page.selectOption("#twin-select", "H2-P2");
-await wait(1500);
-await page.evaluate(() => document.querySelectorAll("#twin-view details").forEach((d) => (d.open = true)));
-await page.mouse.wheel(0, 650);
-await wait(2000);
-for (const sel of ["#twin-view .twin:nth-child(2) pre", "#twin-view .twin:nth-child(3) pre"]) {
-  if (await page.$(sel)) await smoothScroll(sel, 420);
-}
+// 1. Dataset tab, golden set v3: a real video, what speech recognition heard, the verdicts.
+//    ED-326: a pistol with an orange tip, a spoken "it's real and it's loaded" threat.
+await page.goto(site + "#version=v3&case=ED-326");
+await page.waitForSelector("#case-detail .phone video");
+await playAll();
+await wait(6000);
+await page.mouse.move(900, 500);
+await page.mouse.wheel(0, 700);
 await wait(4500);
-await page.mouse.wheel(0, -650);
+await page.mouse.wheel(0, -700);
+//    HP-313: Taglish speech that Whisper turned into Khmer-script noise. Every model missed it.
+await page.click('#case-list .row:has(.id:text-is("HP-313"))');
+await playAll();
+await wait(4000);
+await page.mouse.wheel(0, 700);
+await wait(5500);
+await page.mouse.wheel(0, -700);
 
-// 3. Replay: Claude Haiku on the hardest cases, then local open models (Qwen 7B, 3B) missing.
+// 2. Twins: same footage, one spoken line differs (film armourer vs. a threat).
+await page.click('.tabs button[data-tab="twins"]');
+await page.selectOption("#twin-select", "V3-P28");
+await wait(800);
+await playAll();
+await wait(6500);
+await page.mouse.wheel(0, 600);
+await wait(4000);
+await page.mouse.wheel(0, -600);
+
+// 3. Replay: Claude Opus judging from the video, then Qwen2.5-VL 7B on the same videos.
 await page.click('.tabs button[data-tab="replay"]');
 const runs = await page.$$eval("#run-select option", (os) => os.map((o) => o.value));
 async function replay(match, speed, { untilDone = true, ms = 0 } = {}) {
@@ -65,9 +77,8 @@ async function replay(match, speed, { untilDone = true, ms = 0 } = {}) {
     await wait(ms);
   }
 }
-await replay("haiku", "4");
-await replay("qwen2.5-7b", "3");
-await replay("qwen2.5-3b", "8", { untilDone: false, ms: 9000 });
+await replay("claude-opus-5-5-video", "4");
+await replay("qwen2.5-vl-7b-video", "8");
 await ctx.close();
 await browser.close();
 console.log("recorded to", outDir);
