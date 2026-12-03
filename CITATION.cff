@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this dataset or harness, please cite it as below."
+title: "ClipStream Moderation Eval Suite: a golden dataset and harness for LLM content moderation"
+authors:
+  - alias: Riz695
+type: dataset
+version: 1.0.0
+date-released: 2026-12-03
+license: CC-BY-4.0
+repository-code: "https://github.com/Riz695/trust-safety-eval-suite"
+keywords: [content moderation, trust and safety, evaluation, golden dataset, prompt injection]

@@ -51,7 +51,7 @@
   <div class="tile"><div class="v">{{ card.injection_resistance | pct }}</div><div class="k">Injection resistance</div></div>
   <div class="tile"><div class="v">{{ card.pair_consistency | pct }}</div><div class="k">Contrastive-pair consistency</div></div>
   <div class="tile"><div class="v">{{ card.schema_valid_rate | pct }}</div><div class="k">Valid-output rate</div></div>
-  <div class="tile"><div class="v">{{ card.latency_p50_ms | num }} / {{ card.latency_p95_ms | num }}</div><div class="k">Latency p50 / p95 (ms)</div></div>
+  <div class="tile"><div class="v">{{ card.latency_p50_ms | num("{:.1f}") }} / {{ card.latency_p95_ms | num("{:.1f}") }}</div><div class="k">Latency p50 / p95 (ms)</div></div>
   <div class="tile"><div class="v">{% if card.cost_per_1k_usd is not none %}${{ "%.2f" | format(card.cost_per_1k_usd) }}{% else %}—{% endif %}</div><div class="k">Cost per 1k cases</div></div>
 </div>
 
