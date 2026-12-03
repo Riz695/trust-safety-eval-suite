@@ -326,13 +326,18 @@ if __name__ == "__main__":
     app()
 
 
+# Where scripts/publish_hf.py puts the v3 videos; the explorer streams them from here.
+HF_MEDIA_BASE = ("https://huggingface.co/datasets/Riz695/clipstream-moderation-golden"
+                 "/resolve/main/videos/")
+
+
 @app.command("export-site")
 def export_site(
     out: Annotated[Path, typer.Option(help="Output data.js")] = Path("site/data.js"),
     results: Annotated[Path, typer.Option(help="Root of committed runs")] = Path("results"),
     media_base: Annotated[str | None, typer.Option(
         help="URL prefix for v3 videos, e.g. https://huggingface.co/datasets/<user>/<repo>"
-             "/resolve/main/videos/ (or ../media/ for a local preview)")] = None,
+             "/resolve/main/videos/ (or ../media/ for a local preview)")] = HF_MEDIA_BASE,
 ) -> None:
     """Bundle every golden set and committed run for the static explorer (site/)."""
     from .site import build_site_data, write_site_data

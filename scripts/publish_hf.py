@@ -36,6 +36,18 @@ def verify(media_root: Path) -> list[Path]:
     return files
 
 
+def combined_cases(version_dir: Path) -> str:
+    """Every slice of one golden set as a single JSONL text (pending cases excluded).
+
+    The datasets library infers column types per file, so a field that is null in one
+    slice and a string in another fails to load. One file per config avoids that.
+    """
+    lines = []
+    for f in sorted(version_dir.glob("*.jsonl")):
+        lines += [ln for ln in f.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    return "\n".join(lines) + "\n"
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo", required=True, help="<hf-user>/<dataset-name>")
@@ -59,6 +71,10 @@ def main() -> None:
                           path_in_repo=f"data/{version}", repo_id=args.repo,
                           repo_type="dataset", ignore_patterns=["pending/**"],
                           commit_message=f"golden set {version}")
+    for version in ("v1", "v2", "v3"):
+        api.upload_file(path_or_fileobj=combined_cases(ROOT / "data/golden" / version).encode(),
+                        path_in_repo=f"cases/{version}.jsonl", repo_id=args.repo,
+                        repo_type="dataset", commit_message=f"combined cases {version}")
     api.upload_folder(folder_path=str(ROOT / "policies"), path_in_repo="policies",
                       repo_id=args.repo, repo_type="dataset", commit_message="policies")
     api.upload_folder(folder_path=str(args.media_root / "v3"), path_in_repo="videos/v3",

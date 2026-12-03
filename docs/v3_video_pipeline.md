@@ -56,7 +56,8 @@ byte-identical on the same ffmpeg build. `data/golden/v3/video_meta/manifest.jso
 each video's sha256 and the sha256 of the recipe it came from, so a changed recipe shows up
 as a stale video in the acceptance tests.
 
-You don't have to render anything to use the set: the published MP4s are on Hugging Face.
+You don't have to render anything to use the set: the published MP4s are on
+[Hugging Face](https://huggingface.co/datasets/Riz695/clipstream-moderation-golden), checked against the manifest before upload.
 
 ## 3. Perceive
 
