@@ -74,6 +74,13 @@ await check(() => window.__cancels > window.__c0, "pause should stop speech");
 await run(() => { window.__t = 6.8; window.__paused = false; window.__ev("play"); });
 await check(() => window.__spoken.length === 3 && window.__spoken[2] === "Label safe.",
   "play again resumes from the current line");
+// A video left in a hidden tab must not keep talking (it loops and would start again).
+await run(() => { window.__n = window.__spoken.length; window.__c0 = window.__cancels; });
+await tts.click('.tabs button[data-tab="twins"]');
+await check(() => window.__cancels > window.__c0, "switching tabs should stop speech");
+await run(() => { window.__t = 0; window.__ev("seeked"); window.__ev("play"); window.__t = 6.5; window.__ev("timeupdate"); });
+await check(() => window.__spoken.length === window.__n, "a video in a hidden tab should stay silent");
+await tts.click('.tabs button[data-tab="dataset"]');
 await run(() => { const v = document.querySelector("#case-detail video"); v.muted = false; });
 await tts.waitForTimeout(50);
 await check(() => document.querySelector("#case-detail .read-aloud").getAttribute("aria-pressed") === "false",

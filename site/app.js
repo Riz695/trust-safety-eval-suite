@@ -139,7 +139,7 @@ function speak(seg) {
 }
 function ttsSync(video) {
   speechSynthesis.cancel();
-  if (!tts.on || video.paused) return;
+  if (!tts.on || video.paused || !video.checkVisibility()) return;
   const c = cases().find((x) => x.id === video.dataset.case);
   const p = c && perceptionOf(c);
   tts.video = video;
@@ -441,6 +441,9 @@ function showTab(tab) {
   state.tab = tab;
   for (const b of document.querySelectorAll(".tabs button")) b.setAttribute("aria-selected", String(b.dataset.tab === tab));
   for (const s of document.querySelectorAll(".tab")) s.hidden = s.id !== "tab-" + tab;
+  // Videos keep playing (and looping) in a hidden tab: pause them, and stop any speech.
+  for (const v of document.querySelectorAll(".tab[hidden] video")) v.pause();
+  if (canSpeak()) { speechSynthesis.cancel(); tts.video = null; }
 }
 
 function renderVersion() {
