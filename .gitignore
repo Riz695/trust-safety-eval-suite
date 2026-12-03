@@ -14,3 +14,4 @@ reports/*.html
 !reports/.gitkeep
 node_modules/
 package-lock.json
+media/

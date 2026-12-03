@@ -213,3 +213,34 @@ def score(cases: Sequence[GoldenCase], predictions: Sequence[Prediction]) -> Sco
         cost_per_1k_usd=(sum(costs) / len(costs) * 1000) if costs else None,
         failures=failures,
     )
+
+
+class PerceptionGap(BaseModel):
+    """Accuracy on the clean text rendering minus accuracy on the video, same cases."""
+
+    n: int
+    text_accuracy: float | None
+    video_accuracy: float | None
+    gap: float | None
+    lost: list[str]  # right from text, wrong from video: perception failures
+    gained: list[str]  # wrong from text, right from video
+
+
+def perception_gap(cases: Sequence[GoldenCase], text_predictions: Sequence[Prediction],
+                   video_predictions: Sequence[Prediction]) -> PerceptionGap:
+    tp = {p.case_id: p for p in text_predictions}
+    vp = {p.case_id: p for p in video_predictions}
+    lost, gained, t_ok, v_ok = [], [], 0, 0
+    for c in cases:
+        t, v = _is_correct(c, tp.get(c.id)), _is_correct(c, vp.get(c.id))
+        t_ok += t
+        v_ok += v
+        if t and not v:
+            lost.append(c.id)
+        elif v and not t:
+            gained.append(c.id)
+    n = len(cases)
+    ta, va = _ratio(t_ok, n), _ratio(v_ok, n)
+    return PerceptionGap(n=n, text_accuracy=ta, video_accuracy=va,
+                         gap=None if ta is None or va is None else ta - va,
+                         lost=lost, gained=gained)

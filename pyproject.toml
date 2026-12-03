@@ -15,6 +15,8 @@ dependencies = [
 [project.optional-dependencies]
 anthropic = ["anthropic>=0.40"]
 openai = ["openai>=1.40"]
+# v3 video pipeline: render composites, run speech-to-text, synthesize English speech
+video = ["imageio-ffmpeg>=0.5", "faster-whisper>=1.1", "piper-tts>=1.2", "numpy>=1.26"]
 
 [project.scripts]
 evalsuite = "evalsuite.cli:app"

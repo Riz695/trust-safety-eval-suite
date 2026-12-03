@@ -13,7 +13,9 @@
 
 from __future__ import annotations
 
-from .base import PRICES, Completion, ProviderError
+import base64
+
+from .base import PRICES, Completion, Image, ProviderError
 
 FALLBACK_MODELS = {"claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5"}
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
@@ -53,14 +55,27 @@ class AnthropicProvider:
         effective_in = usage.input_tokens + 1.25 * cache_write + 0.1 * cache_read
         return (effective_in * pin + usage.output_tokens * pout) / 1_000_000
 
-    def complete(self, system: str, user: str) -> Completion:
+    @staticmethod
+    def _content(user: str, images: list[Image] | None):
+        if not images:
+            return user
+        blocks = []
+        for img in images:
+            blocks.append({"type": "text", "text": img.label})
+            blocks.append({"type": "image", "source": {
+                "type": "base64", "media_type": img.media_type,
+                "data": base64.standard_b64encode(img.data).decode("ascii")}})
+        blocks.append({"type": "text", "text": user})
+        return blocks
+
+    def complete(self, system: str, user: str, images: list[Image] | None = None) -> Completion:
         import anthropic
 
         kwargs = dict(
             model=self.model,
             max_tokens=self.max_tokens,
             system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
-            messages=[{"role": "user", "content": user}],
+            messages=[{"role": "user", "content": self._content(user, images)}],
         )
         if self.effort:
             kwargs["output_config"] = {"effort": self.effort}

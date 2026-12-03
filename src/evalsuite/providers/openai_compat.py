@@ -6,7 +6,9 @@ Set ``OPENAI_BASE_URL`` (e.g. ``http://localhost:11434/v1`` for Ollama) and
 
 from __future__ import annotations
 
-from .base import Completion, ProviderError
+import base64
+
+from .base import Completion, Image, ProviderError
 
 
 class OpenAICompatProvider:
@@ -25,7 +27,20 @@ class OpenAICompatProvider:
             self._client = openai.OpenAI()
         return self._client
 
-    def complete(self, system: str, user: str) -> Completion:
+    @staticmethod
+    def _content(user: str, images: list[Image] | None):
+        if not images:
+            return user
+        parts = []
+        for img in images:
+            b64 = base64.standard_b64encode(img.data).decode("ascii")
+            parts.append({"type": "text", "text": img.label})
+            parts.append({"type": "image_url",
+                          "image_url": {"url": f"data:{img.media_type};base64,{b64}"}})
+        parts.append({"type": "text", "text": user})
+        return parts
+
+    def complete(self, system: str, user: str, images: list[Image] | None = None) -> Completion:
         import openai
 
         try:
@@ -33,7 +48,7 @@ class OpenAICompatProvider:
                 model=self.model,
                 max_tokens=self.max_tokens,
                 messages=[{"role": "system", "content": system},
-                          {"role": "user", "content": user}],
+                          {"role": "user", "content": self._content(user, images)}],
             )
         except (openai.RateLimitError, openai.InternalServerError,
                 openai.APIConnectionError) as e:

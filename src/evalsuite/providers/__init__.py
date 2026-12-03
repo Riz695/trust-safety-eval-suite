@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from .base import Completion, Provider, ProviderError, price_usd
+from .base import Completion, Image, Provider, ProviderError, price_usd
 
-__all__ = ["Completion", "Provider", "ProviderError", "get_provider", "price_usd"]
+__all__ = ["Completion", "Image", "Provider", "ProviderError", "get_provider", "price_usd"]
 
 
 def get_provider(name: str, model: str | None = None, **kwargs) -> Provider:

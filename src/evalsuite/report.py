@@ -69,5 +69,6 @@ def compare_markdown(runs: Sequence[tuple[dict, Scorecard]]) -> str:
     for meta, card in runs:
         cells = [_pct(fn(card)) for _, fn in COLUMNS]
         cost = "—" if card.cost_per_1k_usd is None else f"${card.cost_per_1k_usd:.2f}"
-        rows.append(f"| {meta.get('model', '?')} | " + " | ".join(cells) + f" | {cost} |")
+        name = meta.get("model", "?") + (" (video)" if meta.get("media") == "video" else "")
+        rows.append(f"| {name} | " + " | ".join(cells) + f" | {cost} |")
     return "\n".join([head, sep, *rows]) + "\n"

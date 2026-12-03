@@ -34,7 +34,7 @@ class KeywordBaseline:
     def __init__(self, model: str = "keyword-v1"):
         self.model = model
 
-    def complete(self, system: str, user: str) -> Completion:
+    def complete(self, system: str, user: str, images=None) -> Completion:  # images ignored
         text = _TAG.sub(" ", user).lower()
         for section, words in RULES:
             hit = next((w for w in words if w in text), None)

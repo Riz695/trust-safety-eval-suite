@@ -19,6 +19,15 @@ class ProviderError(RuntimeError):
 
 
 @dataclass(frozen=True)
+class Image:
+    """One image sent with a request, preceded in the message by its ``label``."""
+
+    media_type: str
+    data: bytes
+    label: str
+
+
+@dataclass(frozen=True)
 class Completion:
     text: str
     input_tokens: int | None = None
@@ -32,7 +41,8 @@ class Provider(Protocol):
     name: str
     model: str
 
-    def complete(self, system: str, user: str) -> Completion: ...
+    def complete(self, system: str, user: str,
+                 images: list[Image] | None = None) -> Completion: ...
 
 
 def price_usd(model: str, input_tokens: int | None, output_tokens: int | None) -> float | None:
