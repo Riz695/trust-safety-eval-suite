@@ -48,23 +48,26 @@ for (const sel of ["#twin-view .twin:nth-child(2) pre", "#twin-view .twin:nth-ch
 await wait(4500);
 await page.mouse.wheel(0, -650);
 
-// 3. Replay: Haiku judging the hardest cases, then the keyword baseline failing.
+// 3. Replay: Claude Haiku on the hardest cases, then local open models (Qwen 7B, 3B) missing.
 await page.click('.tabs button[data-tab="replay"]');
 const runs = await page.$$eval("#run-select option", (os) => os.map((o) => o.value));
-const haiku = runs.find((r) => r.includes("haiku")) || runs[0];
-await page.selectOption("#run-select", haiku);
-await page.selectOption("#replay-speed", "2");
-await page.click("#replay-start");
-await page.waitForSelector("body[data-replay-done='1']", { timeout: 120000 });
-await wait(2500);
-const base = runs.find((r) => r.includes("baseline"));
-if (base) {
+async function replay(match, speed, { untilDone = true, ms = 0 } = {}) {
+  const run = runs.find((r) => r.includes(match));
+  if (!run) return;
   await page.evaluate(() => delete document.body.dataset.replayDone);
-  await page.selectOption("#run-select", base);
-  await page.selectOption("#replay-speed", "4");
+  await page.selectOption("#run-select", run);
+  await page.selectOption("#replay-speed", speed);
   await page.click("#replay-start");
-  await wait(12000);
+  if (untilDone) {
+    await page.waitForSelector("body[data-replay-done='1']", { timeout: 180000 });
+    await wait(2500);
+  } else {
+    await wait(ms);
+  }
 }
+await replay("haiku", "4");
+await replay("qwen2.5-7b", "3");
+await replay("qwen2.5-3b", "8", { untilDone: false, ms: 9000 });
 await ctx.close();
 await browser.close();
 console.log("recorded to", outDir);
